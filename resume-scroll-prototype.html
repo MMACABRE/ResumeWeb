@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Résumé scroll demo</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#182239;color:white;font:16px system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+[hidden]{display:none!important}
+section{position:relative;min-height:100svh;display:grid;align-items:end;padding:8vh 8vw}
+.intro{place-items:center}
+.window{width:min(370px,100%);background:#efeddc;color:#18223a;border:3px solid #2452b6;border-radius:7px 7px 2px 2px;box-shadow:6px 10px 24px #14234b77;font-family:Tahoma,sans-serif}
+.title,.taskbar{background:linear-gradient(#548bfa,#1946ac);color:white;padding:.52rem .8rem}
+.title{font-weight:bold}
+.taskbar{position:absolute;inset:auto 0 0;font-size:.8rem}
+.inside{padding:1.35rem}
+.inside p{margin:0 0 1rem}
+h1{margin:0 0 .6rem;font-size:1.5rem}
+h2{margin:0 0 .32em;font-size:clamp(2.05rem,6vw,5rem);line-height:1;letter-spacing:-.04em}
+button,a{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffe074;outline-offset:4px}
+.inside button,.inside a{display:inline-block;padding:.35rem .8rem;border:1px solid #6e7991;background:linear-gradient(white,#dfdfd2);border-radius:3px;text-decoration:none;margin:.15rem;min-width:6rem;text-align:center}
+.copy{max-width:28rem;text-shadow:0 2px 12px #0a0c18}
+.copy p{margin:.5em 0 0;line-height:1.5;max-width:38ch}
+small{display:block;margin-bottom:.65rem;letter-spacing:.12em;font: .78rem monospace}
+.glass{position:relative;padding:1.25rem;background:#24465c75;border:1px solid #edffffad;border-radius:24px;backdrop-filter:blur(10px) saturate(145%);box-shadow:inset 1px 2px 3px #fff,inset -3px -5px 12px #8be0ff7a,0 20px 40px #0b152d80}
+.glass:before{content:"";position:absolute;inset:3px;border:1px solid #b2f4ff40;border-radius:21px;pointer-events:none}
+.round{padding:.45rem .85rem;border-radius:99px;border:1px solid #d2e9ffba;background:#345470bd}
+.copy button{margin-top:1rem}
+.resume{align-items:center;padding-top:14vh;padding-bottom:14vh}
+.resume-panel{width:min(920px,100%);padding:clamp(1.2rem,4vw,3rem);border:1px solid #d5f7ff99;border-radius:32px;background:linear-gradient(135deg,#10233fd9,#132d3db8);box-shadow:0 28px 80px #040914aa,inset 0 1px #fff8;backdrop-filter:blur(18px) saturate(135%)}
+.resume-panel h2{max-width:10ch}
+.resume-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}
+.resume-slot{min-height:7rem;padding:1rem;border:1px solid #d8f8ff55;border-radius:18px;background:#07152566}
+.resume-slot small{color:#a7eaff}
+.resume-slot p{margin:0;color:#dcecff;line-height:1.45}
+#language{position:fixed;inset:1rem 1rem auto auto;z-index:2}
+@media(max-width:600px){section{padding:7vh 6vw}.copy{padding:.85rem;border-radius:14px;background:#14192cbd}.copy.glass{background:#24465c75}}
+</style>
+<canvas aria-hidden="true"></canvas>
+<section class="intro" id="opening">
+ <div class="window">
+  <div class="title" data-fa="نمونهٔ رزومه">Résumé prototype</div>
+  <div class="inside">
+   <div id="choice"><p>Choose a language / <span lang="fa">زبان را انتخاب کنید</span></p><button data-lang="fa" lang="fa">فارسی</button><button data-lang="en">English</button></div>
+   <div id="welcome" hidden><h1 data-fa="توسعه‌دهندهٔ فول‌استک">Full-stack developer</h1><p data-fa="نمونهٔ اولیهٔ رزومهٔ تعاملی">Interactive résumé prototype</p><a href="#sunset" data-fa="ادامه ↓">Continue ↓</a></div>
+  </div>
+ </div>
+ <div class="taskbar" data-fa="رزومه · نمونهٔ اولیه">Résumé · Prototype</div>
+</section>
+<button type="button" class="round" id="language" hidden>فارسی</button>
+<main hidden>
+<section id="sunset"><div class="copy"><small data-fa="پشت میز کار">Behind the desktop</small><h2 data-fa="پس از غروب">After sunset</h2><p data-fa="همان تپه در نور غروب">The same hill, as the sun goes down.</p></div></section>
+<section id="ascii"><div class="copy"><small data-fa="مهارت‌ها">Skills</small><h2 data-fa="شکل در نویسه‌ها">Drawn in text</h2><p data-fa="یک شکل سه‌بعدی چرخان، ساخته‌شده از نویسه‌ها">A rotating 3D shape made of characters.</p></div></section>
+<section id="glass"><div class="copy glass"><small data-fa="پروژهٔ منتخب">Featured project</small><h2 data-fa="از پشت شیشه">Through glass</h2><p data-fa="جای یک پروژه و تصمیم‌های فنی آن">A place for one project and the decisions behind it.</p><button class="round" id="project" aria-expanded="false" aria-controls="details" data-fa="جزئیات پروژه">Project details</button><p id="details" hidden data-fa="نقش شما، کار فرانت‌اند و بک‌اند و نتیجهٔ پروژه">Your role, frontend and backend work, and the outcome.</p></div></section>
+<section id="particles"><div class="copy"><small data-fa="آثار منتخب">Selected work</small><h2 data-fa="ذرات در حرکت">Pull it apart</h2><p data-fa="نشانگر را روی ذرات حرکت دهید یا روی شکل بزنید">Move across the sculpture or tap it to scatter the particles.</p></div></section>
+<section id="room"><div class="copy"><small data-fa="صحنهٔ پایانی">Final scene</small><h2 data-fa="زمانی دیگر">A different time</h2><p data-fa="نور را روی پنجره حرکت دهید تا تپه در روشنایی روز دیده شود">Move the light across the window to see the hill in daylight.</p><button class="round" id="light" aria-pressed="false" data-fa="نمایش روشنایی روز">Reveal daylight</button></div></section>
+<section id="resume" class="resume"><div class="resume-panel"><small data-fa="پس از سفر">After the journey</small><h2 data-fa="رزومهٔ شما، اینجا">Your résumé, here</h2><p data-fa="اطلاعات رزومه فقط در پایان تجربه نمایش داده می‌شود">Résumé content appears only at the end of the experience.</p><div class="resume-grid"><div class="resume-slot"><small data-fa="دربارهٔ من">About</small><p>Reserved for the profile from your résumé.</p></div><div class="resume-slot"><small data-fa="مهارت‌ها">Skills</small><p>Reserved for your skills and tools.</p></div><div class="resume-slot"><small data-fa="تماس">Contact</small><p>Reserved for the contact details you choose to publish.</p></div></div></div></section>
+</main>
+<script>
+const canvas = document.querySelector('canvas')
+const ctx = canvas.getContext('2d')
+const sections = [...document.querySelectorAll('section')]
+const main = document.querySelector('main')
+const switcher = document.querySelector('#language')
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const translated = [...document.querySelectorAll('[data-fa]')].map(element => [element, element.textContent])
+let width, height, language, pointer, reveal = false
+let scene = 0, blend = 0
+function choose(next) {
+  const first = !language
+  language = next
+  document.documentElement.lang = next
+  document.documentElement.dir = next === 'fa' ? 'rtl' : 'ltr'
+  for (const [element, english] of translated) element.textContent = next === 'fa' ? element.dataset.fa : english
+  document.querySelector('#choice').hidden = true
+  document.querySelector('#welcome').hidden = false
+  main.hidden = false
+  switcher.hidden = false
+  switcher.textContent = next === 'fa' ? 'English' : 'فارسی'
+  switcher.lang = next === 'fa' ? 'en' : 'fa'
+  if (first) document.querySelector('#welcome a').focus({preventScroll:true})
+  scrollPosition()
+}
+document.querySelectorAll('[data-lang]').forEach(button => button.onclick = () => choose(button.dataset.lang))
+switcher.onclick = () => choose(language === 'fa' ? 'en' : 'fa')
+document.querySelector('#project').onclick = event => {
+  const detail = document.querySelector('#details')
+  detail.hidden = !detail.hidden
+  event.currentTarget.setAttribute('aria-expanded', String(!detail.hidden))
+}
+document.querySelector('#light').onclick = event => {
+  reveal = !reveal
+  event.currentTarget.setAttribute('aria-pressed', String(reveal))
+}
+function recordPointer(event) {
+  pointer = {x:event.clientX,y:event.clientY,expires:performance.now()+(event.pointerType==='mouse'?12000:700)}
+}
+addEventListener('pointermove',event => {if(event.pointerType==='mouse') recordPointer(event)})
+addEventListener('pointerdown',recordPointer)
+const colors = [
+  [[25,110,204],[191,230,255],[126,177,49],[46,103,27]],
+  [[40,17,77],[252,90,107],[54,18,65],[23,12,48]],
+  [[14,24,28],[35,65,46],[31,54,40],[8,18,20]],
+  [[37,79,116],[183,226,238],[79,126,129],[24,48,65]],
+  [[8,11,29],[44,58,102],[29,34,57],[7,10,26]],
+  [[16,22,38],[57,67,88],[37,49,64],[14,20,33]],
+  [[6,13,28],[83,188,203],[22,76,108],[4,10,24]]
+]
+const clamp = value => Math.max(0,Math.min(1,value))
+function color(a,b,mix) {
+  return 'rgb('+a.map((value,index) => Math.round(value+(b[index]-value)*mix)).join(',')+')'
+}
+function ridge(x) {
+  return height * (.55 - .13*Math.sin(x*3.05) + .022*Math.sin(x*8+1))
+}
+function gradient(top,bottom,end) {
+  const ramp=ctx.createLinearGradient(0,0,0,end)
+  ramp.addColorStop(0,top)
+  ramp.addColorStop(1,bottom)
+  return ramp
+}
+function sky(palette,day) {
+  ctx.fillStyle=gradient(palette[0],palette[1],height*.68)
+  ctx.fillRect(0,0,width,height)
+  if (!day) return
+  ctx.save()
+  ctx.globalAlpha=day*.72
+  ctx.filter='blur(10px)'
+  ctx.fillStyle='#f0f8ff'
+  for (const [x,y,w] of [[.16,.26,.13],[.72,.19,.11],[.91,.31,.07]]) {
+    for(let i=0;i<5;i++) {
+      ctx.beginPath()
+      ctx.ellipse(width*(x+i*w*.13),height*y+Math.sin(i*2)*9,width*w*.29,11+i%3*5,0,0,Math.PI*2)
+      ctx.fill()
+    }
+  }
+  ctx.restore()
+}
+function terrain(palette,day) {
+  ctx.fillStyle=gradient(palette[2],palette[3],height)
+  ctx.beginPath()
+  ctx.moveTo(0,ridge(0))
+  for(let i=1;i<=64;i++) ctx.lineTo(width*i/64,ridge(i/64))
+  ctx.lineTo(width,height)
+  ctx.lineTo(0,height)
+  ctx.fill()
+  if (!day) return
+  ctx.save()
+  ctx.globalAlpha=day*.22
+  ctx.fillStyle='#d0d965'
+  for(const [x,y] of grass) {
+    const crest=ridge(x)
+    ctx.fillRect(width*x,crest+y*(height-crest),1+y*3,1)
+  }
+  ctx.restore()
+}
+function sun(opacity) {
+  const x=width*.66,y=height*.37,r=Math.min(width,height)*.18
+  ctx.save()
+  ctx.globalAlpha=opacity
+  ctx.beginPath()
+  ctx.arc(x,y,r,0,Math.PI*2)
+  ctx.clip()
+  ctx.fillStyle=gradient('#fff1a6','#ff607c',y+r)
+  for(let i=-12;i<12;i++) ctx.fillRect(x-r,y+r*i/12,r*2,r*(i<0?.085:.057))
+  ctx.restore()
+}
+function wireframe(opacity) {
+  ctx.save()
+  ctx.globalAlpha=opacity
+  ctx.strokeStyle='#ff7bde'
+  for(let row=1;row<=10;row++) {
+    const depth=(row/10)**2.3
+    ctx.beginPath()
+    for(let i=0;i<=40;i++) {
+      const x=i/40, crest=ridge(x)
+      ctx.lineTo(x*width,crest+depth*(height-crest))
+    }
+    ctx.stroke()
+  }
+  for(let i=-12;i<=12;i++) {
+    const x=.57+i/144
+    ctx.beginPath()
+    ctx.moveTo(x*width,ridge(x))
+    ctx.lineTo(width*(.57+i/13),height)
+    ctx.stroke()
+  }
+  ctx.restore()
+}
+let seed=23
+function random() {
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0
+  return seed/4294967296
+}
+const grass=Array.from({length:1800},()=>[random(),random()])
+const particles=Array.from({length:1000},(_,i)=>{
+  const turn=i*2.39996,tube=i*.261
+  const body=1+.37*Math.cos(tube)
+  const mass=random(), glow=random()
+  return {
+    x:body*Math.cos(turn),y:body*Math.sin(turn),z:.37*Math.sin(tube),
+    driftX:random()-.5,driftY:random()-.5, radius:.55+mass**2*2.7,
+    gravity:.018+mass*.076, brightness:.21+glow*.74,
+    offsetX:0,offsetY:0,vx:0,vy:0
+  }
+})
+function object(opacity,time,dots,active) {
+  if(opacity<.007) return
+  const size=Math.min(width,height)*.19, cx=width*(width<600?.5:.65), cy=height*.41
+  const angle=time*.00046+.55
+  const cos=Math.cos(angle),sin=Math.sin(angle)
+  const cell=Math.max(6,Math.round(size/18))
+  const glyphs='.:;+=*#%@'
+  const cells=new Map()
+  ctx.save()
+  ctx.font='bold '+cell+'px monospace'
+  for(const p of particles) {
+    const depth=p.x*sin+p.z*cos
+    const scale=size/(1.42-depth*.23)
+    let x=cx+(p.x*cos-p.z*sin)*scale,y=cy+(p.y*.86+depth*.43)*scale
+    if(dots) {
+      const cloud=(1-opacity)**2*size*6
+      x+=p.driftX*cloud
+      y+=p.driftY*cloud*.76
+      if(!reduceMotion.matches) {
+        p.vx-=p.offsetX*p.gravity
+        p.vy-=p.offsetY*p.gravity
+        if(active) {
+          const dx=x+p.offsetX-active.x,dy=y+p.offsetY-active.y
+          const dist=Math.hypot(dx,dy)||1
+          const push=Math.max(0,1-dist/110)*2
+          p.vx+=dx/dist*push
+          p.vy+=dy/dist*push
+        }
+        p.offsetX+=p.vx*=.86
+        p.offsetY+=p.vy*=.86
+        x+=p.offsetX
+        y+=p.offsetY
+      }
+      ctx.globalAlpha=opacity*p.brightness
+      ctx.fillStyle=p.radius>2.6?'#dbfbff':'#83aaff'
+      ctx.beginPath()
+      ctx.arc(x,y,p.radius*(.88+.23*Math.max(0,depth)),0,Math.PI*2)
+      ctx.fill()
+    } else {
+      x=Math.round(x/cell)*cell
+      y=Math.round(y/cell)*cell
+      const key=x+','+y
+      if(!cells.has(key)||cells.get(key).depth<depth) cells.set(key,{x,y,depth,light:clamp(.51-p.y*.28+depth*.31)})
+    }
+  }
+  for(const {x,y,light} of cells.values()) {
+    ctx.globalAlpha=opacity*(.28+light*.72)
+    ctx.fillStyle='#d5f7ac'
+    ctx.fillText(glyphs[Math.round(light*(glyphs.length-1))],x,y)
+  }
+  ctx.restore()
+}
+function windowScene(opacity,active) {
+  if(opacity<.007) return
+  const left=width*(width<600?.14:.45),top=height*.13,w=width*(width<600?.72:.45),h=height*.51
+  const light=reveal||!active ? {x:left+w*.5,y:top+h*.65} : active
+  const r=Math.min(width,height)*(reveal?.34:.115)
+  ctx.save()
+  ctx.globalAlpha=opacity
+  ctx.fillStyle=gradient('#303543','#10131e',height)
+  ctx.beginPath()
+  ctx.rect(0,0,width,height)
+  ctx.rect(left,top,w,h)
+  ctx.fill('evenodd')
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(left,top,w,h)
+  ctx.clip()
+  ctx.beginPath()
+  ctx.arc(light.x,light.y,r,0,Math.PI*2)
+  ctx.clip()
+  const day=colors[0].map(value=>color(value,value,0))
+  sky(day,1)
+  terrain(day,1)
+  ctx.restore()
+  ctx.lineWidth=8
+  ctx.strokeStyle='#737484'
+  ctx.strokeRect(left,top,w,h)
+  ctx.beginPath()
+  ctx.moveTo(left+w*.5,top)
+  ctx.lineTo(left+w*.5,top+h)
+  ctx.stroke()
+  ctx.restore()
+}
+function resumeScene(opacity,time) {
+  if(opacity<.007) return
+  const cx=width*.5,cy=height*.42, radius=Math.min(width,height)*.24
+  ctx.save()
+  ctx.globalAlpha=opacity
+  ctx.globalCompositeOperation='lighter'
+  for(let ring=0;ring<3;ring++) {
+    ctx.beginPath()
+    for(let i=0;i<=120;i++) {
+      const angle=i/120*Math.PI*2+time*.00015*(ring+1)
+      const wobble=1+Math.sin(angle*5+time*.001+ring)*.055
+      const x=cx+Math.cos(angle)*radius*wobble*(1-ring*.13)
+      const y=cy+Math.sin(angle)*radius*wobble*(.42+ring*.13)
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y)
+    }
+    ctx.strokeStyle=ring===1?'#91f3ff':'#4cc1e688'
+    ctx.lineWidth=ring===1?1.8:1
+    ctx.stroke()
+  }
+  for(let i=0;i<42;i++) {
+    const angle=i*.71+time*.0002
+    const distance=radius*(.54+.34*Math.sin(i*1.73)**2)
+    ctx.fillStyle=i%4?'#aaf4ff':'#fff3b0'
+    ctx.globalAlpha=opacity*(.2+.65*((Math.sin(i*2.7)+1)/2))
+    ctx.beginPath()
+    ctx.arc(cx+Math.cos(angle)*distance,cy+Math.sin(angle)*distance*.55,1.1+(i%3),0,Math.PI*2)
+    ctx.fill()
+  }
+  ctx.restore()
+}
+function scrollPosition(){
+  const visible=language?sections:sections.slice(0,1)
+  const center=scrollY+height/2
+  const anchors=visible.map((section,index)=>index===visible.length-1&&index>0?section.offsetTop+section.offsetHeight-height/2:section.offsetTop+height/2)
+  scene=0
+  while(scene<anchors.length-1&&center>=anchors[scene+1]) scene++
+  const span=anchors[scene+1]-anchors[scene]
+  blend=span?clamp((center-anchors[scene])/span):0
+}
+function resize(){
+  width=innerWidth
+  height=innerHeight
+  const scale=Math.min(devicePixelRatio,2)
+  canvas.width=Math.round(width*scale)
+  canvas.height=Math.round(height*scale)
+  ctx.setTransform(scale,0,0,scale,0,0)
+  scrollPosition()
+}
+function draw(time) {
+  const mixed=reduceMotion.matches?Number(blend>=.5):blend*blend*(3-2*blend)
+  const next=Math.min(scene+1,6)
+  const weight=index=>(scene===index?1-mixed:0)+(next===index?mixed:0)
+  const palette=colors[scene].map((value,index)=>color(value,colors[next][index],mixed))
+  const active=pointer?.expires>time?pointer:null
+  sky(palette,weight(0))
+  if(weight(1)>.007) sun(weight(1))
+  terrain(palette,weight(0))
+  if(weight(1)+weight(2)>.007) wireframe(weight(1)*.76+weight(2)*.14)
+  const clock=reduceMotion.matches?0:time
+  object(weight(2),clock,false,null)
+  object(weight(4),clock,true,active)
+  windowScene(weight(5),active)
+  resumeScene(weight(6),clock)
+  requestAnimationFrame(draw)
+}
+addEventListener('scroll',scrollPosition,{passive:true})
+addEventListener('resize',resize)
+resize()
+requestAnimationFrame(draw)
+</script>
+</html>
