@@ -4,21 +4,31 @@ Open [index.html](index.html) directly in a modern browser. All rendering code, 
 
 ## Explore
 
-Choose English or فارسی, then scroll through the sunset, glowing wireframe, polished metal, pixel art, particles and vortex. The résumé sits at the end. Use **Skip to résumé** on the desktop or **Résumé** during the journey to get there directly.
+Choose English or فارسی. The desktop lifts and returns once to show the scroll direction. Swipe up to move from the sunset to the wireframe, blueprint, pixel valley, ink landscape and contact buttons. The HH turns between scenes and faces forward at each stop, then eases into a slow spin around its vertical axis with a gentle five-degree tilt forward and back.
 
 - Drag horizontally or use the left and right arrows to rotate the HH mark.
-- Sweep the pointer through the particles or tap to scatter them. Nearby particles attract one another, separate at short range and gradually regroup into the mark.
-- Use the up and down arrows or Page Up and Page Down to move between scenes. Home returns to the desktop and End jumps to the résumé from the journey.
-- The gear opens motion controls. Device tilt needs compatible hardware and browser permission, generally over HTTPS. The page respects reduced motion.
-- Open the project summaries to read their descriptions. The download follows the selected language.
+- Tap or sweep through the ink. Individual ink spheres move away and spring back into the drawing.
+- Use the up and down arrows or Page Up and Page Down to move between scenes. Home returns to the desktop and End goes to contact.
+- The desktop gear opens motion controls. Press P to pause or resume. Tilt needs compatible hardware and browser permission, generally over HTTPS. The page respects reduced motion.
+- On the blueprint, select Preview PDF to browse all five sheets rendered from Printer.pdf. Zoom in and drag to inspect dimensions. On the pixel landscape, the green cross opens KLERK. The last scene offers email, phone and the selected language’s PDF.
 
 ## Implementation
 
-The main canvas composites the landscape, perspective grid, letters and particles. A WebGL shader renders the rounded HH surfaces with a Canvas fallback. The generated wallpaper is original. The HH follows the supplied CAD outline. See the specification for dimensions.
+The browser loads the whole document, decodes embedded images and fonts, and prepares the metal shader before opening the journey. Snap positions follow the measured chapter heights. Swipe distance and wheel movement determine where the page settles. Short screens can scroll through the text before moving on.
 
-The public PDFs are separate one-page exports of the bilingual résumé. Keep the HTML and both embedded downloads in sync when changing the copy. The private source résumé is excluded. No Telegram address was provided.
+The main canvas composites the landscape, perspective grid, letters and particles. A WebGL shader renders the rounded HH surfaces with a Canvas fallback. The ASCII renderer projects the same CAD faces onto a character grid. Depth, orientation and a moving highlight determine each glyph.
 
-[Specification](SPEC.md) · [Earlier prototype](resume-scroll-prototype.html)
+The print-only résumé supplies the two embedded one-page PDFs. Keep its facts in sync with the scene copy. The private source résumé is excluded. No Telegram address was provided.
+
+## Verification
+
+Run `python3 scripts/check-site.py` with Python Playwright and Chromium installed. Set `CHROMIUM_PATH` to use a local Chromium executable. The checks run offline and cover touch scrolling in both directions, English, Persian, reduced motion, the printer drawing, link targets and PDF downloads.
+
+## Artwork
+
+The original wallpaper and live backgrounds are embedded in the HTML. The HH follows the supplied CAD outline. The attached clinic icon matches [KLERK’s touch icon](https://klerk.ir/apple-touch-icon.png?v=2). Other embedded marks come from [Icons8 SolidWorks](https://img.icons8.com/color/144/solidworks.png), [Autodesk Inventor on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Autodesk_Inventor_Logo.svg), [Lobe Icons](https://github.com/lobehub/lobe-icons) and [Gmail in the Logos collection](https://github.com/gilbarbara/logos/blob/main/logos/google-gmail.svg).
+
+[Deployment and rollback](DEPLOY.md) · [Specification](SPEC.md) · [Earlier prototype](resume-scroll-prototype.html)
 
 ## Reference shortlist
 

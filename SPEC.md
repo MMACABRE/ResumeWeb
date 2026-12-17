@@ -2,32 +2,26 @@
 
 ## Destination
 
-Build a single-file, bilingual portfolio website that surprises visitors with a sequence of live, code-generated visual transformations, then presents the résumé at the end.
+Build a single-file, bilingual portfolio website that surprises visitors with a sequence of live, code-generated visual transformations and presents résumé details alongside each scene.
 
 Primary visitors are clients and hiring managers. The experience must communicate Hossein's visual and creative approach and technical skills.
 
 ## Content rules
 
 - The opening uses only short orientation copy.
-- Résumé data appears in the final scene.
-- Do not embed or display the supplied résumé PDF as an image or document preview.
-- Extract approved data from the PDF and place it into the final résumé layout.
-- Public contact details are phone, email, and a Telegram link.
-- Use the exact contact values from the résumé only after extracted text is approved.
-- The final résumé includes profile, skills, work history, projects, languages, contact, and a PDF download.
-- Use a readable document layout with animated project and skills sections.
+- Use approved résumé facts and contact values in both languages.
+- Keep the résumé document available for printing and download only.
+- Embed all fonts, artwork, icons and both one-page PDFs.
 
 ## Experience
 
-1. Begin with a normal Windows XP-style desktop. The opening should feel familiar and restrained.
-2. Transition from the desktop into a sunset landscape.
-3. Lift the glowing wireframe HH out of the landscape grid.
-4. Fill the outline with polished metal once.
-5. Break the metal into pixels and ASCII glyphs.
-6. Release the pixels into particles with local attraction and short-range separation.
-7. Let mouse sweeps and taps disrupt the particles as they begin spiraling outward.
-8. Twist the cloud into an abstract light vortex.
-9. Reform the HH as a living background behind the résumé.
+1. After the page is ready, show the XP desktop. Choosing a language briefly raises the page and lets it settle back.
+2. Snap to the sunset landscape with Hossein’s name and role.
+3. Trace the glowing wireframe HH with a stripe from the sunset.
+4. Give the polished metal mark extra scroll distance. Show rotating blueprint gears, a blue plinth, CAD tools and an expandable printer schematic.
+5. Cover the mark in ASCII characters over a moving green pixel landscape. Present programming skills, the KLERK Clinic CRM button, AI tools and forward-deployed engineering.
+6. Turn the mark into interactive shaded ink spheres above shifting mountains. Show experience, education and languages.
+7. Finish with the portrait, separate email and phone buttons, and the localized PDF download. Use pointing hands on the clinic and contact buttons.
 
 ## `HH` mark
 
@@ -39,11 +33,11 @@ Primary visitors are clients and hiring managers. The experience must communicat
 ## Motion and interaction
 
 - Scroll position controls the transition timeline continuously.
-- Backgrounds, 3D objects, and particle systems continue moving when scrolling stops.
-- Pointer movement affects light, particles, and object motion.
+- Turn the HH between chapters and settle it front-facing, then ease into a slow continuous turn around its vertical axis with a gentle five-degree tilt forward and back. Keep the landscapes, metal reflections and ink moving at rest.
+- Pointer movement affects particles and dragging rotates the mark.
 - Touch movement affects the same systems where the device supports it.
 - Support dragging or rotating the 3D object.
-- Support project-card interaction.
+- Keep the printer drawing and KLERK link keyboard-accessible.
 - Support keyboard controls for navigation and actions.
 - Support touch gestures.
 - Support motion-device tilt where permission and hardware allow it.
@@ -56,10 +50,10 @@ Primary visitors are clients and hiring managers. The experience must communicat
 - Keep the project as one HTML file until the visual result is approved.
 - Generate the 3D objects and animations with code.
 - Prefer WebGL. Provide a Canvas fallback.
-- Rich assets and a loading state are allowed.
+- Wait for the embedded assets and renderer before enabling scrolling.
 - Required target is desktop and mobile Safari and Chrome.
 - Keep the résumé readable and keyboard-accessible.
-- Preserve a direct path through the final résumé scene without adding an early résumé panel.
+- Let scrolling lead to contact without skip buttons or persistent navigation overlays.
 
 ## Acceptance criteria
 
@@ -68,10 +62,10 @@ Primary visitors are clients and hiring managers. The experience must communicat
 - The `HH` geometry keeps the supplied proportions through every representation.
 - Scroll continuously controls scene blending.
 - Animation continues without scrolling.
-- Pointer, touch, keyboard, drag, project-card, and supported tilt interactions work.
+- Pointer, touch, keyboard, drag, project, and supported tilt interactions work.
 - Reduced-motion mode remains usable.
-- Résumé information appears only in the final scene.
-- Contact details use only the approved phone number, email, and Telegram link.
+- Scene snapping leaves all résumé information reachable on short screens.
+- Contact details use only the approved phone number and email.
 - The supplied PDF is not rendered as website content.
 - The site works without WebGL through the Canvas fallback.
 - Both languages remain readable, including right-to-left Persian layout.
